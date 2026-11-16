@@ -48,9 +48,14 @@
     return date.toLocaleTimeString('vi-VN', { hour12: false }) + '.' + String(date.getMilliseconds()).padStart(3, '0');
   }
 
+  // Log đầy đủ để tải về làm bằng chứng (trên màn hình chỉ giữ MAX_LOG_LINES dòng)
+  const fullLog = [];
+
   function writeLog(message) {
+    const text = now() + ' ' + message;
+    fullLog.push(text);
     const line = document.createElement('div');
-    line.textContent = now() + ' ' + message;
+    line.textContent = text;
     logElement.prepend(line);
     while (logElement.childElementCount > MAX_LOG_LINES) logElement.lastElementChild.remove();
     if (panelCollapsed) {
@@ -175,7 +180,7 @@
   }
 
   function headHtml(title, screenId) {
-    return '<div class="screen-head"><h2>' + title + '</h2>' +
+    return '<div class="screen-head"><div class="screen-no">画面 ' + opNo + '</div><h2>' + title + '</h2>' +
       '<span class="screen-id">' + screenId + '</span>' +
       '<span class="op-no">Thao tác #' + opNo + '</span>' +
       '<span class="rendered-at">Vẽ lúc ' + now() + '</span></div>';
@@ -371,19 +376,26 @@
     const isActive = () => autoRunning && runId === autoRunId;
     setAutoRunning(true);
     autoSubStep = 0;
-    writeLog('Tự chạy: bắt đầu sau ' + numberOption(options.autoDelay) + 's, số lần ' + (count || 'không giới hạn'));
+    writeLog('Tự chạy: bắt đầu sau ' + numberOption(options.autoDelay) + 's, số lần ' + (count || 'không giới hạn') +
+      ', cách ' + numberOption(options.autoInterval) + 's ±' + numberOption(options.autoJitter) + 's' +
+      ', API ' + numberOption(options.apiDelay) + 'ms, tải màn hình ' + numberOption(options.routeLoad) + 'ms' +
+      ', shield API ' + (options.apiShield.checked ? 'có' : 'không') + ', Bảng 1/50 âm ' + (options.autoFull.checked ? 'có' : 'không') +
+      ', keep-alive ' + options.keepalive.value + ', mờ dần ' + (options.fade.checked ? 'có' : 'không') +
+      ', bắt đầu từ 画面 ' + (opNo + 1));
     await sleep(numberOption(options.autoDelay) * 1000);
+    let done = 0;
     for (let i = 1; isActive() && (!count || i <= count); i++) {
       const action = nextAutoAction();
-      writeLog('Tự chạy lần ' + i + ': ' + action.label);
+      writeLog('Tự chạy lần ' + i + (count ? '/' + count : '') + ': ' + action.label + ' → 画面 ' + (opNo + 1));
       await action.run();
+      done = i;
       const jitter = numberOption(options.autoJitter);
       const wait = Math.max(1, numberOption(options.autoInterval) + (Math.random() * 2 - 1) * jitter);
       await sleep(wait * 1000);
     }
     if (runId === autoRunId) {
       setAutoRunning(false);
-      writeLog('Tự chạy: kết thúc');
+      writeLog('Tự chạy: kết thúc — đã chạy ' + done + ' lần, màn hình cuối 画面 ' + opNo);
     }
   }
 
@@ -447,7 +459,37 @@
       if (control === options.keepalive) applyKeepAlive();
     });
   }
-  document.getElementById('clear-log').addEventListener('click', () => { logElement.textContent = ''; });
+  document.getElementById('clear-log').addEventListener('click', () => {
+    logElement.textContent = '';
+    fullLog.length = 0;
+  });
+
+  // Tải toàn bộ log (kể cả các dòng đã bị cắt khỏi màn hình) làm bằng chứng phía host
+  document.getElementById('download-log').addEventListener('click', () => {
+    const date = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = date.getFullYear() + pad(date.getMonth() + 1) + pad(date.getDate()) + '-' +
+      pad(date.getHours()) + pad(date.getMinutes()) + pad(date.getSeconds());
+    const header = ['URL: ' + location.href, 'User agent: ' + navigator.userAgent, 'Tải lúc: ' + date.toString(), ''];
+    const blob = new Blob([header.concat(fullLog).join('\n') + '\n'], { type: 'text/plain' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'fake-pl-shield-log-' + stamp + '.txt';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  // Preset theo testcase FT #4179: cách nhau 10 giây, không dao động, bắt đầu sau 5 giây
+  document.querySelectorAll('[data-preset]').forEach((button) => {
+    button.addEventListener('click', () => {
+      options.autoDelay.value = 5;
+      options.autoInterval.value = 10;
+      options.autoJitter.value = 0;
+      options.autoCount.value = button.dataset.preset;
+      saveSettings();
+      writeLog('Preset: ' + button.dataset.preset + ' lần, cách 10s, bắt đầu sau 5s');
+    });
+  });
   togglePanelButton.addEventListener('click', () => setPanelCollapsed(!panelCollapsed));
   try { setPanelCollapsed(localStorage.getItem(PANEL_COLLAPSED_KEY) === '1'); } catch (e) { /* không dùng được storage */ }
 

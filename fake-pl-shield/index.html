@@ -75,12 +75,22 @@
           <input id="opt-auto-full" type="checkbox" checked>
           Bao gồm Đóng/Hiển thị [Bảng 1] và Nhập 50 âm
         </label>
+        <!-- Preset theo testcase FT #4179: cách nhau 10 giây, không dao động, bắt đầu sau 5 giây -->
+        <div class="presets">
+          <span>Preset FT #4179 (10s/lần):</span>
+          <button type="button" data-preset="100">100 lần</button>
+          <button type="button" data-preset="20">20 lần</button>
+          <button type="button" data-preset="10">10 lần</button>
+        </div>
         <button id="auto-toggle" type="button">Bắt đầu tự chạy (phím R)</button>
         <p class="auto-note">Trong lúc chạy, không di chuột trên tab này. Di chuột làm màn hình guest tự hồi phục.</p>
       </div>
       <div class="log-head">
         <span>Log</span>
-        <button id="clear-log" type="button">Xóa log</button>
+        <span class="log-actions">
+          <button id="download-log" type="button">Tải log (.txt)</button>
+          <button id="clear-log" type="button">Xóa log</button>
+        </span>
       </div>
       <div id="log"></div>
     </div>

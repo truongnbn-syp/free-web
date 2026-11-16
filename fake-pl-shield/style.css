@@ -56,6 +56,12 @@ main {
 .screen-id { font-family: Consolas, monospace; font-size: 22px; color: var(--sub); }
 /* Dấu hiệu để guest biết frame đang xem có bị cũ không */
 .op-no { font-size: 40px; font-weight: bold; color: var(--accent); }
+/* Số màn hình cỡ lớn: đọc được cả trên iPhone khi share cả trang (testcase #4179「画面 37」) */
+.screen-no { width: 100%; font-size: 120px; line-height: 1.1; font-weight: bold; color: var(--accent); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: #bcccdc; }
+.presets button { padding: 4px 10px; font-size: 14px; cursor: pointer; }
+.log-actions { display: flex; gap: 6px; }
+#download-log { font-size: 14px; padding: 2px 12px; cursor: pointer; }
 /* Giờ vẽ màn hình: chỉ đổi khi vẽ lại, dùng để đối chiếu host và guest trong video */
 .rendered-at { width: 100%; font-family: Consolas, monospace; font-size: 20px; color: var(--sub); text-align: right; }
 .question {
