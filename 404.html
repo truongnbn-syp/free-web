@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TC-081 URL fixture</title>
+</head>
+<body>
+<p id="status">Đang tải trang fixture…</p>
+<script>
+(function () {
+  const marker = '/input-attributes-form/';
+  const markerIndex = window.location.pathname.indexOf(marker);
+  const status = document.getElementById('status');
+  if (markerIndex < 0) {
+    status.textContent = 'Không xác định được URL fixture input-attributes-form.';
+    return;
+  }
+
+  const base = window.location.pathname.slice(0, markerIndex) + marker;
+  fetch(base + 'index.html').then(function (response) {
+    if (!response.ok) throw new Error('Không tải được trang nguồn: HTTP ' + response.status);
+    return response.text();
+  }).then(function (html) {
+    html = html.replace('<head>', '<head><base href="' + base + '">');
+    document.open();
+    document.write(html);
+    document.close();
+  }).catch(function (error) {
+    status.textContent = error.message;
+  });
+})();
+</script>
+</body>
+</html>

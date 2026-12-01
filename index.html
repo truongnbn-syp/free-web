@@ -13,6 +13,13 @@
 </header>
 
 <main>
+  <section class="tc081-menu" aria-labelledby="tc081-title">
+    <h2 id="tc081-title">TC-081 URL matrix</h2>
+    <p>Chọn URL để mở cùng trang input test dưới URL path tương ứng.</p>
+    <button id="tc081-toggle" type="button" aria-expanded="false" aria-controls="tc081-list">Hiện danh sách URL</button>
+    <ul id="tc081-list" hidden></ul>
+  </section>
+
   <!-- 各ルートは index.html を含むフォルダ。サブパス配下にデプロイしても動くよう相対パスを使う。 -->
   <ul>
     <li>
@@ -45,5 +52,6 @@
     </li>
   </ul>
 </main>
+<script src="tc-081.js"></script>
 </body>
 </html>
